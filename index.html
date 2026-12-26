@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#161616">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kinda26">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <title>Kinda26 — iOS Glass UI Demo</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --accent: light-dark(#007aff, #0a84ff);
+      --accent-light: light-dark(#4da3ff, #64b5ff);
+      --accent-soft: light-dark(rgba(0, 122, 255, 0.14), rgba(10, 132, 255, 0.25));
+      --accent-glow: light-dark(rgba(0, 122, 255, 0.35), rgba(10, 132, 255, 0.45));
+      --danger: light-dark(#ff3b30, #ff453a);
+      --good: light-dark(#248a3d, #30d158);
+      --surface-bg: light-dark(#ffffffcc, #1c1c1ecc);
+      --card-bg: light-dark(#ffffffb3, #2c2c2e99);
+      --card-bg-nested: light-dark(#ffffffcf, #363638b3);
+      --control-bg: light-dark(#e5e5ea, #3a3a3c);
+      --text-primary: light-dark(#000000, #f5f5f7);
+      --text-secondary: light-dark(#3c3c43a8, #ebebf599);
+      --hairline: light-dark(rgba(60, 60, 67, 0.16), rgba(235, 235, 245, 0.16));
+      --glass-highlight: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.16));
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding-top: env(safe-area-inset-top);
+      background-color: light-dark(#f2f2f7, #000000);
+      color: var(--text-primary);
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    app-container,
+    app-container > *,
+    ui-icon,
+    ui-label,
+    ui-card,
+    ui-title,
+    ui-divider,
+    ui-row {
+      display: block;
+    }
+
+    app-container {
+      margin: 24px auto 0;
+      background-color: var(--surface-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 48px;
+      width: min(94%, 980px);
+      height: calc(100dvh - 36px);
+      padding:
+        max(24px, calc(12px + env(safe-area-inset-top)))
+        max(20px, env(safe-area-inset-right))
+        calc(116px + env(safe-area-inset-bottom))
+        max(20px, env(safe-area-inset-left));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    app-container > * {
+      background-color: transparent;
+      margin: 8px;
+    }
+
+    app-container > *[hidden] {
+      display: none;
+    }
+
+    ui-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    ui-subtitle {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin: 18px 8px 8px;
+    }
+
+    ui-card {
+      background-color: var(--card-bg);
+      border-radius: 26px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    ui-card + ui-card:nth-of-type(even) {
+      filter: brightness(0.985);
+    }
+
+    ui-card + ui-card:nth-of-type(odd) {
+      filter: brightness(1.015);
+    }
+
+    ui-card ui-card {
+      background-color: var(--card-bg-nested);
+      margin-bottom: 10px;
+      box-shadow:
+        inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.2)),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    ui-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+    }
+
+    ui-row-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    ui-divider {
+      height: 1px;
+      background-color: var(--hairline);
+      margin: 10px 0;
+    }
+
+    ui-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    ui-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      background-color: var(--control-bg);
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+      box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    ui-button:active {
+      transform: scale(0.96);
+      opacity: 0.85;
+    }
+
+    ui-button[variant="primary"] {
+      background-color: var(--accent);
+      color: #ffffff;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    ui-button[variant="danger"] {
+      background-color: var(--danger);
+      color: #ffffff;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    ui-button[full] {
+      display: flex;
+      width: 100%;
+    }
+
+    ui-progress {
+      display: block;
+      position: relative;
+      height: 6px;
+      border-radius: 999px;
+      background-color: light-dark(rgba(120, 120, 128, 0.18), rgba(255, 255, 255, 0.12));
+      box-shadow:
+        inset 0 0.5px 1px rgba(0, 0, 0, 0.14),
+        0 0.5px 0 var(--glass-highlight);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    ui-progress .bar {
+      height: 100%;
+      width: var(--progress, 65%);
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+      box-shadow:
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.65),
+        0 0 8px var(--accent-glow);
+      transition: width 0.18s ease-out;
+    }
+
+    ui-loading-bar {
+      display: block;
+      position: relative;
+      height: 3px;
+      border-radius: 999px;
+      background-color: light-dark(rgba(120, 120, 128, 0.18), rgba(255, 255, 255, 0.12));
+      box-shadow:
+        inset 0 0.5px 1px rgba(0, 0, 0, 0.14),
+        0 0.5px 0 var(--glass-highlight);
+      overflow: hidden;
+      margin-top: 10px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    ui-loading-bar.active {
+      opacity: 1;
+    }
+
+    ui-loading-bar .bar {
+      position: relative;
+      height: 100%;
+      width: 38%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+      box-shadow:
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.65),
+        0 0 8px var(--accent-glow);
+      animation: loadingSlide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes loadingSlide {
+      0% { transform: translateX(-110%); }
+      50% { transform: translateX(130%); }
+      100% { transform: translateX(285%); }
+    }
+
+    ui-segmented {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background-color: light-dark(rgba(118, 118, 128, 0.14), rgba(118, 118, 128, 0.24));
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    ui-segmented > * {
+      flex: 1;
+      text-align: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      color: var(--text-secondary);
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    ui-segmented > *[aria-selected="true"] {
+      background-color: light-dark(#ffffff, #48484a);
+      color: var(--text-primary);
+      box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        0 1px 4px rgba(0, 0, 0, 0.14);
+    }
+
+    ui-search {
+      display: block;
+      margin: 8px 0;
+    }
+
+    ui-search input {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      outline: none;
+      border-radius: 999px;
+      font-size: 14px;
+      background-color: light-dark(rgba(118, 118, 128, 0.12), rgba(118, 118, 128, 0.24));
+      color: var(--text-primary);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    ui-search input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    ui-skeleton {
+      display: block;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        light-dark(rgba(120, 120, 128, 0.12), rgba(255, 255, 255, 0.07)) 25%,
+        light-dark(rgba(120, 120, 128, 0.24), rgba(255, 255, 255, 0.16)) 50%,
+        light-dark(rgba(120, 120, 128, 0.12), rgba(255, 255, 255, 0.07)) 75%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.4s ease infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    ui-toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 14px);
+      left: 50%;
+      transform: translate(-50%, -18px);
+      z-index: 2000;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background-color: var(--surface-bg);
+      color: var(--text-primary);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    ui-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .accent-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .accent-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 2px 6px rgba(0, 0, 0, 0.16);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .accent-swatch:active {
+      transform: scale(0.9);
+    }
+
+    .accent-swatch[aria-pressed="true"] {
+      border-color: var(--text-primary);
+      transform: scale(1.1);
+      box-shadow:
+        0 0 0 2px var(--surface-bg),
+        0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    ui-input {
+      display: block;
+      margin: 6px 0;
+    }
+
+    ui-input input {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      outline: none;
+      border-radius: 18px;
+      font-size: 15px;
+      background-color: light-dark(rgba(118, 118, 128, 0.12), rgba(118, 118, 128, 0.24));
+      color: var(--text-primary);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    ui-input input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    ui-select {
+      display: block;
+    }
+
+    ui-select select {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      outline: none;
+      border-radius: 18px;
+      font-size: 14px;
+      background-color: light-dark(rgba(118, 118, 128, 0.12), rgba(118, 118, 128, 0.24));
+      color: var(--text-primary);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    ui-slider {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+    }
+
+    ui-slider input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background-color: light-dark(rgba(120, 120, 128, 0.22), rgba(120, 120, 128, 0.36));
+      outline: none;
+    }
+
+    ui-slider input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      cursor: pointer;
+      box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    ui-toggle {
+      display: inline-block;
+      position: relative;
+      width: 51px;
+      height: 31px;
+      flex-shrink: 0;
+    }
+
+    ui-toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    ui-toggle .track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background-color: light-dark(rgba(120, 120, 128, 0.28), rgba(120, 120, 128, 0.4));
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+    }
+
+    ui-toggle .track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease;
+    }
+
+    ui-toggle input:checked + .track {
+      background-color: var(--good);
+    }
+
+    ui-toggle input:checked + .track::after {
+      transform: translateX(20px);
+    }
+
+    .muted {
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .sample-item {
+      padding: 12px 14px;
+      border-radius: 18px;
+      background-color: var(--card-bg-nested);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sample-item[hidden] {
+      display: none;
+    }
+
+    nav-bar {
+      display: flex;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      margin: 12px auto calc(12px + env(safe-area-inset-bottom));
+      background-color: light-dark(#e5e5eaa6, #2c2c2eb3);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 1200vw;
+      z-index: 1000;
+      width: min(94%, 680px);
+      box-shadow:
+        inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.18)),
+        0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    nav-bar > * {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 6px;
+      padding: 8px 6px;
+      background-color: transparent;
+      color: light-dark(#3c3c43c7, #ebebf599);
+      border-radius: 1200vw;
+      outline: none;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    nav-bar > *[aria-current="page"] {
+      background-color: light-dark(#ffffffeb, #48484ad9);
+      color: light-dark(#000000, #ffffff);
+      box-shadow:
+        inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.22)),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    ui-icon {
+      margin-bottom: 3px;
+      line-height: 0;
+      fill: currentColor;
+    }
+
+    ui-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: currentColor;
+    }
+
+    @media (min-aspect-ratio: 9/10) {
+      body nav-bar {
+        top: auto;
+        bottom: 0;
+        left: max(20px, env(safe-area-inset-left));
+        right: auto;
+        transform: none;
+        margin: 12px 0 calc(12px + env(safe-area-inset-bottom));
+        width: min(50vw, 520px);
+      }
+    }
+
+    @media (min-width: 744px) and (min-height: 600px) {
+      app-container {
+        padding-top: max(76px, calc(64px + env(safe-area-inset-top)));
+      }
+
+      body nav-bar {
+        top: 0;
+        bottom: auto;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        margin: max(12px, env(safe-area-inset-top)) auto 0;
+        width: auto;
+        min-width: 0;
+        padding: 0 4px;
+      }
+
+      nav-bar > * {
+        flex: 0 0 auto;
+        flex-direction: row;
+        gap: 6px;
+        margin: 5px 4px;
+        padding: 7px 14px;
+      }
+
+      nav-bar ui-icon {
+        margin-bottom: 0;
+      }
+
+      nav-bar ui-icon svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      nav-bar ui-label {
+        font-size: 13px;
+        white-space: nowrap;
+      }
+    }
+
+    @media (max-width: 540px) {
+      app-container {
+        width: 96%;
+        margin-top: max(12px, env(safe-area-inset-top));
+        height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom)));
+        border-radius: 34px;
+        padding:
+          max(18px, calc(8px + env(safe-area-inset-top)))
+          max(12px, env(safe-area-inset-right))
+          calc(112px + env(safe-area-inset-bottom))
+          max(12px, env(safe-area-inset-left));
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg style="display: none;">
+    <symbol id="icon-home" viewBox="0 0 24 24">
+      <path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/>
+    </symbol>
+    <symbol id="icon-controls" viewBox="0 0 24 24">
+      <path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/>
+    </symbol>
+    <symbol id="icon-components" viewBox="0 0 24 24">
+      <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-4 7l-4.5 2.75V6.25L16 9z"/>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24">
+      <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.02 7.02 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.49-.42h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.58.23-1.13.54-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.49.4 1.04.71 1.62.94l.36 2.54c.05.24.25.42.49.42h3.84c.24 0 .44-.18.49-.42l.36-2.54c.58-.23 1.13-.54 1.62-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>
+    </symbol>
+  </svg>
+
+  <ui-toast id="toast" role="status" aria-live="polite"></ui-toast>
+
+  <app-container>
+    <page-home data-label="Home" data-icon="icon-home">
+      <ui-row>
+        <ui-title>Kinda26</ui-title>
+        <ui-badge id="offlineBadge">PWA Ready</ui-badge>
+      </ui-row>
+      <p class="muted" style="margin: 4px 8px 14px;">
+        iOS-inspired liquid glass UI demo with dynamic navigation, custom <code>&lt;ui-*&gt;</code> tags, and offline service worker support.
+      </p>
+
+      <ui-card>
+        <ui-row>
+          <strong>Segmented Switcher</strong>
+          <ui-badge id="segBadge">Overview</ui-badge>
+        </ui-row>
+        <div style="margin-top: 10px;">
+          <ui-segmented id="demoSegmented">
+            <div data-value="Overview" aria-selected="true">Overview</div>
+            <div data-value="Activity">Activity</div>
+            <div data-value="Notes">Notes</div>
+          </ui-segmented>
+        </div>
+        <p class="muted" id="segText" style="margin-top: 12px;">
+          Showing Overview mode. Tap a segment or trigger a toast below.
+        </p>
+        <ui-row-wrap style="margin-top: 8px;">
+          <ui-button variant="primary" id="toastBtn">Show Toast</ui-button>
+          <ui-button id="addDemoTabBtn">+ Add Tab</ui-button>
+        </ui-row-wrap>
+      </ui-card>
+
+      <ui-card>
+        <ui-row>
+          <strong>Progress Bar</strong>
+          <ui-badge id="progBadge">65%</ui-badge>
+        </ui-row>
+        <ui-progress id="demoProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65" style="--progress: 65%;">
+          <div class="bar"></div>
+        </ui-progress>
+        <ui-slider>
+          <input id="demoProgressSlider" type="range" min="0" max="100" value="65">
+        </ui-slider>
+      </ui-card>
+
+      <ui-card>
+        <ui-row>
+          <strong>Loading Bar</strong>
+          <ui-badge id="loadingBadge">Active</ui-badge>
+        </ui-row>
+        <ui-loading-bar id="demoLoadingBar" class="active" role="progressbar" aria-label="Loading">
+          <div class="bar"></div>
+        </ui-loading-bar>
+        <ui-row-wrap style="margin-top: 12px;">
+          <ui-button variant="primary" id="toggleLoadingBtn">Toggle Loading</ui-button>
+        </ui-row-wrap>
+      </ui-card>
+
+      <ui-card>
+        <strong>Nested Card</strong>
+        <p class="muted" style="margin: 6px 0 0;">
+          Slightly brighter nested surface inside a parent card.
+        </p>
+      </ui-card>
+    </page-home>
+
+    <page-components data-label="Components" data-icon="icon-components" hidden>
+      <ui-title>Components</ui-title>
+
+      <ui-subtitle>Search &amp; Filter</ui-subtitle>
+      <ui-card>
+        <ui-search>
+          <input id="searchInput" type="search" placeholder="Filter sample items…">
+        </ui-search>
+        <div class="sample-list" id="sampleList">
+          <div class="sample-item" data-name="Glass Card Surface">
+            <span>Glass Card Surface</span>
+            <ui-badge>Card</ui-badge>
+          </div>
+          <div class="sample-item" data-name="Segmented Pill Control">
+            <span>Segmented Pill Control</span>
+            <ui-badge>Control</ui-badge>
+          </div>
+          <div class="sample-item" data-name="Progress & Loading Bars">
+            <span>Progress &amp; Loading Bars</span>
+            <ui-badge>Status</ui-badge>
+          </div>
+          <div class="sample-item" data-name="Skeleton Placeholder">
+            <span>Skeleton Placeholder</span>
+            <ui-badge>Loading</ui-badge>
+          </div>
+        </div>
+      </ui-card>
+
+      <ui-subtitle>Skeleton Preview</ui-subtitle>
+      <ui-card>
+        <ui-row style="padding-bottom: 10px;">
+          <strong id="skeletonStatus">Loading placeholder</strong>
+          <ui-button id="toggleSkeletonBtn">Toggle State</ui-button>
+        </ui-row>
+        <div id="skeletonArea" style="display: grid; gap: 10px;">
+          <ui-skeleton style="width: 72%;"></ui-skeleton>
+          <ui-skeleton style="width: 92%;"></ui-skeleton>
+          <ui-skeleton style="width: 54%;"></ui-skeleton>
+        </div>
+      </ui-card>
+    </page-components>
+
+    <page-controls data-label="Controls" data-icon="icon-controls" hidden>
+      <ui-title>Controls</ui-title>
+
+      <ui-subtitle>Inputs &amp; Toggles</ui-subtitle>
+      <ui-card>
+        <ui-input>
+          <input type="text" placeholder="Sample text field…">
+        </ui-input>
+        <ui-divider></ui-divider>
+        <ui-row>
+          <span>Sample Toggle</span>
+          <ui-toggle>
+            <input type="checkbox" id="sampleToggle" checked>
+            <span class="track"></span>
+          </ui-toggle>
+        </ui-row>
+        <ui-divider></ui-divider>
+        <ui-row-wrap>
+          <ui-button variant="primary" id="primaryDemoBtn">Primary</ui-button>
+          <ui-button id="defaultDemoBtn">Default</ui-button>
+          <ui-button variant="danger" id="dangerDemoBtn">Destructive</ui-button>
+        </ui-row-wrap>
+      </ui-card>
+    </page-controls>
+
+    <page-settings data-label="Settings" data-icon="icon-settings" hidden>
+      <ui-title>Settings</ui-title>
+
+      <ui-subtitle>Appearance</ui-subtitle>
+      <ui-card>
+        <ui-row>
+          <span>Color Scheme</span>
+          <div style="min-width: 150px;">
+            <ui-select>
+              <select id="themeSelect">
+                <option value="auto">System (Auto)</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </ui-select>
+          </div>
+        </ui-row>
+        <ui-divider></ui-divider>
+        <ui-row style="flex-wrap: wrap;">
+          <span>Accent Color</span>
+          <div class="accent-swatches" id="accentSwatches" role="group" aria-label="Accent color"></div>
+        </ui-row>
+        <ui-divider></ui-divider>
+        <ui-row>
+          <span>Surface Blur</span>
+          <ui-badge id="blurValue">16px</ui-badge>
+        </ui-row>
+        <ui-slider>
+          <input id="blurSlider" type="range" min="0" max="32" value="16">
+        </ui-slider>
+      </ui-card>
+    </page-settings>
+  </app-container>
+
+  <nav-bar aria-label="Primary navigation"></nav-bar>
+
+  <script>
+    "use strict";
+
+    const ACCENT_KEY = "Kinda26-ui-demo-accent-v1";
+    const $ = id => document.getElementById(id);
+    const appContainer = document.querySelector("app-container");
+    const navBar = document.querySelector("nav-bar");
+
+    const ACCENTS = [
+      { id: "blue",   name: "Blue",   light: "#007aff", dark: "#0a84ff", lightGrad: "#4da3ff", darkGrad: "#64b5ff", rgbL: "0, 122, 255",  rgbD: "10, 132, 255" },
+      { id: "purple", name: "Purple", light: "#af52de", dark: "#bf5af2", lightGrad: "#cf88f0", darkGrad: "#da8fff", rgbL: "175, 82, 222", rgbD: "191, 90, 242" },
+      { id: "pink",   name: "Pink",   light: "#ff2d55", dark: "#ff375f", lightGrad: "#ff708d", darkGrad: "#ff7b96", rgbL: "255, 45, 85",  rgbD: "255, 55, 95" },
+      { id: "red",    name: "Red",    light: "#ff3b30", dark: "#ff453a", lightGrad: "#ff756b", darkGrad: "#ff8078", rgbL: "255, 59, 48",  rgbD: "255, 69, 58" },
+      { id: "orange", name: "Orange", light: "#ff9500", dark: "#ff9f0a", lightGrad: "#ffb84d", darkGrad: "#ffbe55", rgbL: "255, 149, 0",  rgbD: "255, 159, 10" },
+      { id: "green",  name: "Green",  light: "#34c759", dark: "#30d158", lightGrad: "#6be088", darkGrad: "#6ee88c", rgbL: "52, 199, 89",  rgbD: "48, 209, 88" },
+      { id: "teal",   name: "Teal",   light: "#00b4d8", dark: "#32ade6", lightGrad: "#64d2ff", darkGrad: "#70d7ff", rgbL: "0, 180, 216",  rgbD: "50, 173, 230" }
+    ];
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function formatPageLabel(name) {
+      return name
+        .split("-")
+        .filter(Boolean)
+        .map(w => w[0].toUpperCase() + w.slice(1))
+        .join(" ");
+    }
+
+    function getPageName(pageEl) {
+      const tag = pageEl.tagName.toLowerCase();
+      return tag.startsWith("page-") ? tag.slice(5) : tag;
+    }
+
+    let currentPageName = null;
+
+    function showPage(name) {
+      const pages = Array.from(appContainer.children).filter(el => el.tagName.toLowerCase().startsWith("page-"));
+      if (!pages.length) return;
+
+      const matched = pages.find(p => getPageName(p) === name) || pages[0];
+      const activeName = getPageName(matched);
+      currentPageName = activeName;
+
+      pages.forEach(p => {
+        p.hidden = getPageName(p) !== activeName;
+      });
+
+      Array.from(navBar.children).forEach(nav => {
+        if (nav.dataset.page === activeName) {
+          nav.setAttribute("aria-current", "page");
+        } else {
+          nav.removeAttribute("aria-current");
+        }
+      });
+    }
+
+    function rebuildNavbar() {
+      const pages = Array.from(appContainer.children).filter(el => el.tagName.toLowerCase().startsWith("page-"));
+      navBar.replaceChildren();
+
+      pages.forEach((page, idx) => {
+        const name = getPageName(page);
+        const label = page.dataset.label || formatPageLabelKinda26;
+        const iconId = page.dataset.icon || "icon-home";
+
+        const item = document.createElement("div");
+        item.dataset.page = name;
+        item.setAttribute("role", "button");
+        item.setAttribute("tabindex", "0");
+
+        const iconWrap = document.createElement("ui-icon");
+        iconWrap.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20"><use href="#${iconId}"></use></svg>`;
+
+        const labelEl = document.createElement("ui-label");
+        labelEl.textContent = label;
+
+        item.append(iconWrap, labelEl);
+        item.addEventListener("click", () => showPageKinda26);
+        item.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            showPageKinda26;
+          }
+        });
+
+        if (idx === 0 && !currentPageName) currentPageName = name;
+        navBar.append(item);
+      });
+
+      showPage(currentPageName);
+    }
+
+    new MutationObserver(rebuildNavbar).observe(appContainer, { childList: true });
+
+    let extraTabCount = 0;
+    $("addDemoTabBtn").addEventListener("click", () => {
+      extraTabCount += 1;
+      const slug = `extra-${extraTabCount}`;
+      const page = document.createElement(`page-${slug}`);
+      page.dataset.label = `Tab ${extraTabCount}`;
+      page.dataset.icon = "icon-components";
+      page.hidden = true;
+      page.innerHTML = `
+        <ui-title>Tab ${extraTabCount}</ui-title>
+        <ui-card>
+          <p class="muted" style="margin: 0;">
+            Added at runtime by appending <code>&lt;page-${slug}&gt;</code> inside <code>&lt;app-container&gt;</code>.
+          </p>
+        </ui-card>
+      `;
+      appContainer.append(page);
+      showPage(slug);
+      showToast(`Added Tab ${extraTabCount}`);
+    });
+
+    $("demoSegmented").querySelectorAll(":scope > *").forEach(seg => {
+      seg.addEventListener("click", () => {
+        $("demoSegmented").querySelectorAll(":scope > *").forEach(s => s.setAttribute("aria-selected", "false"));
+        seg.setAttribute("aria-selected", "true");
+        const val = seg.dataset.value || seg.textContent.trim();
+        $("segBadge").textContent = val;
+        $("segText").textContent = `Active segment: ${val}.`;
+      });
+    });
+
+    $("demoProgressSlider").addEventListener("input", () => {
+      const val = Number($("demoProgressSlider").value);
+      $("progBadge").textContent = `${val}%`;
+      $("demoProgress").style.setProperty("--progress", `${val}%`);
+      $("demoProgress").setAttribute("aria-valuenow", String(val));
+    });
+
+    $("toggleLoadingBtn").addEventListener("click", () => {
+      const bar = $("demoLoadingBar");
+      const isActive = bar.classList.toggle("active");
+      $("loadingBadge").textContent = isActive ? "Active" : "Idle";
+      showToast(isActive ? "Loading bar active" : "Loading bar idle");
+    });
+
+    $("searchInput").addEventListener("input", () => {
+      const q = $("searchInput").value.trim().toLowerCase();
+      $("sampleList").querySelectorAll(".sample-item").forEach(item => {
+        const name = (item.dataset.name || "").toLowerCase();
+        item.hidden = Boolean(q) && !name.includes(q);
+      });
+    });
+
+    let loadedPreview = false;
+    $("toggleSkeletonBtn").addEventListener("click", () => {
+      loadedPreview = !loadedPreview;
+      $("skeletonStatus").textContent = loadedPreview ? "Loaded content" : "Loading placeholder";
+      $("skeletonArea").innerHTML = loadedPreview
+        ? `<div class="muted">Sample loaded row 1</div><div class="muted">Sample loaded row 2</div>`
+        : `<ui-skeleton style="width: 72%;"></ui-skeleton><ui-skeleton style="width: 92%;"></ui-skeleton><ui-skeleton style="width: 54%;"></ui-skeleton>`;
+    });
+
+    $("toastBtn").addEventListener("click", () => showToast("Toast notification shown!"));
+    $("primaryDemoBtn").addEventListener("click", () => showToast("Primary action tapped"));
+    $("defaultDemoBtn").addEventListener("click", () => showToast("Default action tapped"));
+    $("dangerDemoBtn").addEventListener("click", () => showToast("Destructive action tapped"));
+    $("sampleToggle").addEventListener("change", e => showToast(e.target.checked ? "Toggle ON" : "Toggle OFF"));
+
+    function applyAccent(id) {
+      const a = ACCENTS.find(x => x.id === id) || ACCENTS[0];
+      const root = document.documentElement.style;
+      root.setProperty("--accent", `light-dark(${a.light}, ${a.dark})`);
+      root.setProperty("--accent-light", `light-dark(${a.lightGrad}, ${a.darkGrad})`);
+      root.setProperty("--accent-soft", `light-dark(rgba(${a.rgbL}, 0.14), rgba(${a.rgbD}, 0.25))`);
+      root.setProperty("--accent-glow", `light-dark(rgba(${a.rgbL}, 0.35), rgba(${a.rgbD}, 0.45))`);
+      try { localStorage.setItem(ACCENT_KEY, a.id); } catch {}
+      document.querySelectorAll(".accent-swatch").forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.accent === a.id));
+      });
+    }
+
+    function initAccentSwatches() {
+      const wrap = $("accentSwatches");
+      wrap.replaceChildren();
+      for (const a of ACCENTS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "accent-swatch";
+        btn.dataset.accent = a.id;
+        btn.title = a.name;
+        btn.setAttribute("aria-label", `${a.name} accent`);
+        btn.setAttribute("aria-pressed", "false");
+        btn.style.backgroundColor = a.light;
+        btn.addEventListener("click", () => applyAccent(a.id));
+        wrap.append(btn);
+      }
+      let saved = "blue";
+      try { saved = localStorage.getItem(ACCENT_KEY) || "blue"; } catch {}
+      applyAccent(saved);
+    }
+
+    $("themeSelect").addEventListener("change", () => {
+      const val = $("themeSelect").value;
+      document.documentElement.style.colorScheme = val === "auto" ? "light dark" : val;
+    });
+
+    $("blurSlider").addEventListener("input", () => {
+      const px = `${$("blurSlider").value}px`;
+      $("blurValue").textContent = px;
+      appContainer.style.backdropFilter = `blur(${px})`;
+      appContainer.style.webkitBackdropFilter = `blur(${px})`;
+    });
+
+    function updateOnlineBadge() {
+      if ($("offlineBadge")) {
+        $("offlineBadge").textContent = navigator.onLine ? "PWA Ready" : "Offline Mode";
+      }
+    }
+    window.addEventListener("online", updateOnlineBadge);
+    window.addEventListener("offline", updateOnlineBadge);
+    updateOnlineBadge();
+
+    initAccentSwatches();
+    rebuildNavbar();
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
