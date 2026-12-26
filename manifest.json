@@ -1,7 +1,7 @@
 {
   "name": "Kinda26",
   "short_name": "Kinda26",
-  "description": "iOS-inspired liquid glass UI demo PWA with dynamic navigation and offline caching.",
+  "description": "liquid glass UI demo PWA with offline caching.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
