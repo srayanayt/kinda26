@@ -1,6 +1,6 @@
 # Kinda26
 
-A lightweight, single-file HTML/CSS/JS template for building iOS-inspired Progressive Web Apps (PWAs) with frosted glass surfaces, inset highlights, native `light-dark()` color schemes, custom semantic tags, and an auto-syncing navigation dock.
+A lightweight, single-file HTML/CSS/JS template for building iOS-inspired Progressive Web Apps (PWAs) with frosted glass surfaces, inset highlights, native `light-dark()` color schemes, custom semantic tags, and an auto-syncing navigation dock, you can visit the demo over [here](https://kinda26.pages.dev)
 
 ## Features
 
