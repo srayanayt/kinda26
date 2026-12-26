@@ -46,7 +46,8 @@ The navigation bar automatically registers the tab and wires up click and keyboa
 
 * **Avoid Common Ports & Track Assignments:** Do not host apps on common or reserved ports (such as `80`, `443`, `3000`, `5000`, `8000`, or `8080`) to avoid local port collisions and Service Worker cache/origin mix-ups. Choose an unused high port and keep a log of which port runs which app:
 
-| Port | App | Notes | 
-| ----- | ----- | ----- | 
-| `41234` | Kinda26 | UI component & layout template | 
-| `41235` | Personal Utility PWA | Example secondary app | 
+  
+## Contributing
+
+Kinda26 is a project which tries replicating a Liquid Glass it looks simmilar in spots, though it doesn't do that perfectly yet as a work in progress. Contributions and pull requests are always welcome if you'd like to help refine it.
+
