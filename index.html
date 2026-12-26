@@ -914,7 +914,7 @@
 
       pages.forEach((page, idx) => {
         const name = getPageName(page);
-        const label = page.dataset.label || formatPageLabelKinda26;
+        const label = page.dataset.label || formatPageLabel(name);
         const iconId = page.dataset.icon || "icon-home";
 
         const item = document.createElement("div");
@@ -929,11 +929,11 @@
         labelEl.textContent = label;
 
         item.append(iconWrap, labelEl);
-        item.addEventListener("click", () => showPageKinda26);
+        item.addEventListener("click", () => showPage(name));
         item.addEventListener("keydown", e => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            showPageKinda26;
+            showPage(name);
           }
         });
 
