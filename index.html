@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Kinda26">
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon.png">
-  <title>Kinda26 — iOS Glass UI Demo</title>
+  <title>Kinda26</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -241,7 +241,7 @@
       overflow: hidden;
       margin-top: 10px;
       opacity: 0;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.2s ease !important;
     }
 
     ui-loading-bar.active {
@@ -252,7 +252,7 @@
       position: relative;
       height: 100%;
       width: 38%;
-      border-radius: 999px;
+      border-radius: 67676px;
       background: linear-gradient(90deg, var(--accent), var(--accent-light));
       box-shadow:
         inset 0 0.5px 0 rgba(255, 255, 255, 0.65),
@@ -852,7 +852,7 @@
     const $ = id => document.getElementById(id);
     const appContainer = document.querySelector("app-container");
     const navBar = document.querySelector("nav-bar");
-
+      // this array took a while
     const ACCENTS = [
       { id: "blue",   name: "Blue",   light: "#007aff", dark: "#0a84ff", lightGrad: "#4da3ff", darkGrad: "#64b5ff", rgbL: "0, 122, 255",  rgbD: "10, 132, 255" },
       { id: "purple", name: "Purple", light: "#af52de", dark: "#bf5af2", lightGrad: "#cf88f0", darkGrad: "#da8fff", rgbL: "175, 82, 222", rgbD: "191, 90, 242" },
