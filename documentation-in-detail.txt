@@ -1,0 +1,107 @@
+
+A lightweight, single-file HTML/CSS/JS template designed for iOS-style
+Progressive Web Apps (PWAs). Uses custom HTML tags, native light/dark
+mode via CSS light-dark(), inset glass highlights, internal scrolling,
+and a floating bottom dock navigation bar.
+
+
+1. CORE LAYOUT STRUCTURE
+------------------------
+<body>
+  <app-container>     Main rounded, internally scrollable viewport.
+    <page-home>       Default visible page.
+    <page-xxx hidden> Additional pages (must start with "page-").
+  </app-container>
+
+  <nav-bar>           Fixed floating bottom dock overlaid on content.
+    <nav-home>        Corresponding nav tab (must start with "nav-").
+    <nav-xxx>         Additional nav tabs matching each page-xxx.
+  </nav-bar>
+</body>
+
+
+2. ADDING A NEW TAB / PAGE
+--------------------------
+No JavaScript or CSS edits are required. Just add a matching pair:
+
+  1) Inside <app-container>, add:
+       <page-profile hidden>
+         <ui-title>Profile</ui-title>
+         <ui-card>Your content here</ui-card>
+       </page-profile>
+
+  2) Inside <nav-bar>, add:
+       <nav-profile>
+         <ui-icon>
+           <svg viewBox="0 0 24 24" width="20" height="20">
+             <use href="#icon-home"></use>
+           </svg>
+         </ui-icon>
+         <ui-label>Profile</ui-label>
+       </nav-profile>
+
+  3) Mark whichever tab should open first with aria-current="page".
+
+
+3. CUSTOM UI COMPONENTS
+-----------------------
+- <ui-title>          Large page heading.
+- <ui-subtitle>       Small uppercase section header.
+- <ui-card>           Grouped content container. Automatically applies
+                      a slight brightness shift when stacked or nested
+                      for subtle visual separation.
+- <ui-row>            Horizontal flex row with space-between alignment.
+- <ui-row-wrap>       Wrapping flex row for buttons or badges.
+- <ui-divider>        Subtle hairline horizontal separator.
+- <ui-badge>          Small pill label for counts or status.
+- <ui-button>         Tactile pill button.
+                        Attributes:
+                          variant="primary"   Blue accent button
+                          variant="danger"    Red destructive button
+                          full                Full-width button
+- <ui-input>          Wrapper around a standard <input> element.
+- <ui-select>         Wrapper around a standard <select> element.
+- <ui-slider>         Wrapper around <input type="range">.
+- <ui-toggle>         iOS-style switch wrapping:
+                        <input type="checkbox"><span class="track"></span>
+
+
+4. STACKED CARDS BRIGHTNESS
+---------------------------
+When multiple <ui-card> elements are stacked or nested inside one
+another, CSS applies a very slight brightness/surface shift so each
+layer remains gently distinguishable without looking heavy:
+  - Alternating sibling cards: subtle brightness(1.03) / brightness(0.97)
+  - Nested cards (<ui-card> inside <ui-card>): slightly brighter fill
+    and a soft inset top highlight.
+
+
+5. RUNNING AS AN IPHONE PWA (OFFLINE NOTE)
+------------------------------------------
+Safari requires HTTPS to register a Service Worker on a local network
+IP (e.g., 192.168.x.x:PORT). Plain HTTP will load the page, but will
+not cache it for offline use after stopping your Windows server.
+To use offline:
+  1) Serve over HTTPS (e.g., local cert with mkcert, or a static host).
+  2) Register a service worker (sw.js) that precaches index.html.
+  3) Open in Safari on iPhone and tap Share > Add to Home Screen.
+--------------------------------------------------------------------------------
+HOSTING & PORT DISCLAIMER
+--------------------------------------------------------------------------------
+Do NOT host this PWA on a common or reserved port (such as 80, 443, 3000,
+8000, 8080, 5000, etc.). Common ports are often already used by other local
+services, system tools, or dev servers, which can cause conflicts or overwrite
+cached service worker data if two different apps share the same origin and port.
+
+Instead, pick a unique, unused high port number (for example, in the 49152-65535
+range, or an uncommon number in the 10000-49151 range) for each PWA you host.
+
+Keep a simple list of every port you assign and which app uses it so you never
+reuse a port by mistake. Example format:
+
+PORT    | APP NAME          | NOTES
+--------|-------------------|-----------------------------------
+41234   | My iOS PWA Demo   | Main demo app (https://IP:41234)
+41235   | Notes PWA         | Personal notes app
+41236   | Habit Tracker     | Daily tracker app
+--------------------------------------------------------------------------------
